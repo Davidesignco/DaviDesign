@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Galería Matrimonio · César & Gabriela | David Muñoz Diseñador</title>
+  <link rel="icon" type="image/svg+xml" href="../Logos/iso-logo-davidmunoz.svg?v=1.2">
+  <link rel="stylesheet" href="../css/styles.css?v=20261105c">
+  <style>
+    :root {
+      --bg: var(--bg-deep, #050A15);
+      --surface: var(--bg-card, #0A1428);
+      --surface-2: rgba(0, 237, 255, 0.04);
+      --border: rgba(0, 237, 255, 0.16);
+      --text: #FFFFFF;
+      --muted: #A8B8D0;
+      --accent: #00EDFF;
+      --gold: #f5c26b;
+      --pro: #f59e0b;
+      --normal: #00EDFF;
+      --casual: #10b981;
+      --gift: #c084fc;
+    }
+    * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    html, body { margin: 0; padding: 0; background: var(--bg-deep, #050A15); color: var(--text); font-family: var(--font-body, 'Inter', sans-serif); min-height: 100vh; }
+    h1, h2, h3, .btn-send, .q-pill, .f-btn, .t-btn { font-family: var(--font-head, 'Outfit', sans-serif); }
+    img { -webkit-user-drag: none; user-drag: none; pointer-events: auto; }
+
+    /* Bloqueo suave de clic derecho/arrastrar sin escudo negro molesto */
+
+    /* Header estilo David Muñoz Studio (clase propia para no chocar con .hero de styles.css) */
+    .gallery-hero {
+      display: block;
+      padding: 96px 18px 24px;
+      text-align: center;
+      background: linear-gradient(135deg, #050A15 0%, #0A1428 50%, #050A15 100%);
+      border-bottom: 1px solid rgba(0, 237, 255, 0.14);
+    }
+    .gallery-hero h1 { margin: 0 0 8px 0; font-size: clamp(1.8rem, 4.2vw, 2.6rem); font-weight: 800; letter-spacing: 0.3px; }
+    .gallery-hero h1 span { background: linear-gradient(135deg, #00EDFF, #0080FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .gallery-hero-sub { color: var(--muted); font-size: 0.92rem; margin: 0 auto 14px; max-width: 680px; line-height: 1.5; }
+    @media print { body { display: none !important; } }
+
+    .gift-banner {
+      max-width: 760px; margin: 0 auto; padding: 12px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.14), rgba(0, 210, 255, 0.10));
+      border: 1px solid rgba(192, 132, 252, 0.4); font-size: 0.86rem; line-height: 1.45;
+    }
+    .gift-banner strong { color: #e9d5ff; }
+
+    /* Barra fija de cupos y filtros — usa altura exacta del navbar (--nav-h) para NO taparse jamás */
+    .sticky-bar {
+      position: sticky; top: var(--nav-h, 86px); z-index: 500;
+      background: rgba(5, 10, 21, 0.96); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0, 237, 255, 0.22); padding: 8px 12px;
+    }
+
+    /* Botón flotante inferior Glassmorphism + Líquido Venom/Metaball Azul Eléctrico */
+    .floating-send-wrap {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 540px; z-index: 650;
+    }
+    .btn-send-progress {
+      position: relative; width: 100%; overflow: hidden;
+      padding: 14px 18px; border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 20, 40, 0.38);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      color: #fff; font-family: var(--font-head, 'Outfit', sans-serif);
+      font-weight: 800; font-size: 0.88rem; cursor: pointer;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 237, 255, 0.15);
+      transition: transform 0.15s, box-shadow 0.25s, border-color 0.25s;
+    }
+    .btn-send-progress.ready {
+      border-color: rgba(0, 237, 255, 0.85); color: #04101d;
+      box-shadow: 0 0 28px rgba(0, 237, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .btn-send-progress:disabled { opacity: 0.72; cursor: not-allowed; }
+
+    .venom-liquid-layer {
+      position: absolute; inset: -6px; z-index: 0;
+      filter: url(#venomGoo);
+      pointer-events: none;
+    }
+    .send-progress-fill {
+      position: absolute; top: 0; left: 0; bottom: 0; width: 0%;
+      background: linear-gradient(90deg, #0055ff 0%, #00b8ff 55%, #00edff 100%);
+      transition: width 0.16s ease-out;
+    }
+    .venom-blob {
+      position: absolute; right: -10px; border-radius: 50%;
+      background: #00edff;
+      box-shadow: inset -2px -2px 6px rgba(0, 60, 180, 0.45);
+    }
+    .vb1 { width: 26px; height: 26px; top: 4px; animation: vBlob1 2.2s ease-in-out infinite; }
+    .vb2 { width: 20px; height: 20px; bottom: 6px; animation: vBlob2 1.9s ease-in-out infinite; }
+    .vb3 { width: 15px; height: 15px; top: 50%; margin-top: -7px; animation: vBlob3 2.6s ease-in-out infinite; }
+    .vb4 { width: 11px; height: 11px; top: 18%; animation: vBlob4 2.1s ease-in-out infinite; }
+    .vb5 { width: 12px; height: 12px; bottom: 16%; animation: vBlob5 2.4s ease-in-out infinite; }
+    .btn-send-progress.ready .venom-blob { opacity: 0; }
+
+    @keyframes vBlob1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(16px, 5px) scale(0.82); }
+    }
+    @keyframes vBlob2 {
+      0%, 100% { transform: translate(2px, 0) scale(0.95); }
+      50% { transform: translate(20px, -6px) scale(0.75); }
+    }
+    @keyframes vBlob3 {
+      0%, 100% { transform: translate(-2px, 0) scale(1.1); }
+      45% { transform: translate(26px, 2px) scale(0.72); }
+    }
+    @keyframes vBlob4 {
+      0%, 100% { transform: translate(4px, 0) scale(0.9); }
+      60% { transform: translate(34px, -4px) scale(0.65); }
+    }
+    @keyframes vBlob5 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      55% { transform: translate(30px, 6px) scale(0.68); }
+    }
+    .send-progress-text {
+      position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+    .btn-send-progress.ready .send-progress-text { text-shadow: none; }
+    .sticky-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .quotas-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+    .quota-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .q-pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .q-pill.pro { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .q-pill.normal { border-color: rgba(0, 210, 255, 0.45); color: #7dd3fc; }
+    .q-pill.casual { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .q-pill.gift { border-color: rgba(192, 132, 252, 0.55); color: #e9d5ff; background: rgba(192, 132, 252, 0.12); }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-btn {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+    .f-btn.active { background: var(--accent); color: #050a15; border-color: transparent; }
+
+    .send-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .extra-total { font-size: 0.82rem; font-weight: 800; color: var(--gold); }
+    .btn-send {
+      padding: 8px 16px; border-radius: 10px; border: none; font-weight: 800; font-size: 0.84rem;
+      background: linear-gradient(135deg, #00d2ff, #0088ff); color: #050a15; cursor: pointer;
+    }
+    .btn-send:disabled { opacity: 0.55; cursor: not-allowed; background: #334155; color: #cbd5e1; }
+
+    /* Sección Video (oculta hasta activarla) */
+    .video-section {
+      max-width: 960px; margin: 20px auto 0; padding: 18px; border-radius: 16px;
+      background: var(--surface); border: 1px solid rgba(245, 194, 107, 0.35);
+    }
+
+    /* Cuadrícula tipo Instagram (3 columnas siempre, miniaturas cuadradas 1:1) */
+    .gallery-wrap { max-width: 980px; margin: 16px auto 105px; padding: 0 8px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    @media (min-width: 768px) { .gallery-grid { gap: 10px; } }
+
+    .photo-card {
+      background: var(--surface); border: 2px solid transparent; border-radius: 6px;
+      overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.15s;
+    }
+    .photo-card.sel-pro { border-color: var(--pro); }
+    .photo-card.sel-normal { border-color: var(--normal); }
+    .photo-card.sel-casual { border-color: var(--casual); }
+
+    .photo-thumb-wrap { position: relative; aspect-ratio: 1/1; background: #0a0e17; overflow: hidden; cursor: pointer; }
+    .photo-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+    .photo-thumb-wrap:hover img { transform: scale(1.03); }
+    .photo-name-tag {
+      position: absolute; bottom: 6px; left: 6px; font-size: 0.66rem; font-weight: 700;
+      background: rgba(0,0,0,0.68); color: #e2e8f0; padding: 2px 7px; border-radius: 6px;
+    }
+    .photo-sel-badge {
+      position: absolute; top: 6px; right: 6px; font-size: 0.68rem; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px; display: none;
+    }
+    .sel-pro .photo-sel-badge { display: inline-block; background: var(--pro); color: #050a15; }
+    .sel-normal .photo-sel-badge { display: inline-block; background: var(--normal); color: #050a15; }
+    .sel-casual .photo-sel-badge { display: inline-block; background: var(--casual); color: #050a15; }
+
+    .tier-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 7px; background: var(--surface-2); }
+    .t-btn {
+      padding: 6px 2px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03); color: #cbd5e1; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .t-btn.active-pro { background: var(--pro); color: #050a15; border-color: transparent; }
+    .t-btn.active-normal { background: var(--normal); color: #050a15; border-color: transparent; }
+    .t-btn.active-casual { background: var(--casual); color: #050a15; border-color: transparent; }
+
+    /* Lightbox limpio a pantalla completa (sin scroll detrás y sin barras encima de la foto) */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 9500;
+      background: rgba(3, 6, 12, 0.96); flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 12px 14px 16px;
+    }
+    .lb-top {
+      width: 100%; max-width: 1100px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .lb-stage {
+      flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 0;
+    }
+    .lightbox img { max-width: 92vw; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,0.8); }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.12);
+      border: none; color: #fff; width: 44px; height: 44px; border-radius: 50%; font-size: 1.4rem; cursor: pointer;
+    }
+    .lb-prev { left: 12px; } .lb-next { right: 12px; }
+    .lb-controls { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    /* Modal resumen final */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 9500;
+      background: rgba(0,0,0,0.84); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface); border: 1px solid rgba(0,210,255,0.35); border-radius: 16px;
+      width: 100%; max-width: 480px; padding: 22px; max-height: 90vh; overflow-y: auto;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false">
+
+  <!-- Navbar oficial David Muñoz Diseñador -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="../index.html" class="nav-logo logo-text-container" id="navLogoContainer">
+          <canvas class="logo-particles-canvas logo-particles-back"></canvas>
+          <span class="logo-words">
+            <span class="logo-word">DAVID</span>
+            <span class="logo-word">MU<span class="glow-char" id="glowÑ">Ñ</span>OZ</span>
+          </span>
+          <span class="logo-subtext">DISEÑADOR</span>
+          <canvas class="logo-particles-canvas logo-particles-front"></canvas>
+        </a>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span style="font-family:'Outfit',sans-serif; font-size:0.78rem; font-weight:700; color:#00edff; background:rgba(0,237,255,0.08); border:1px solid rgba(0,237,255,0.3); padding:5px 12px; border-radius:999px;">
+            📸 Galería Privada
+          </span>
+          <a href="../index.html" style="font-family:'Outfit',sans-serif; font-size:0.82rem; font-weight:700; color:#A8B8D0; text-decoration:none;">
+            ← Volver a la Web
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Encabezado -->
+  <header class="gallery-hero">
+    <h1>Matrimonio <span>César & Gabriela</span></h1>
+    <p class="gallery-hero-sub">
+      Selecciona tus fotos favoritas y elige el tipo de edición para cada una. Tu paquete incluye
+      <strong>20 Pro</strong>, <strong>20 Normal</strong> y <strong>30 Casuales</strong>.
+      Si deseas fotos adicionales: Pro ($22.000), Normal ($12.000), Casual ($7.000).
+    </p>
+    <div class="gift-banner">
+      🎁 <strong>¡Regalo Especial para Ustedes!</strong> Como agradecimiento por confiar en mi trabajo, tienen
+      <strong>10 fotos adicionales GRATIS</strong> en <strong>Edición Normal o Casual</strong> (se aplican automáticamente al superar su cupo incluido).
+    </div>
+  </header>
+
+  <!-- Barra Fija de Cupos y Filtros -->
+  <div class="sticky-bar">
+    <div class="sticky-inner">
+      <div class="quotas-row">
+        <div class="quota-pills">
+          <span class="q-pill pro" id="qPro">⭐ Pro: 0 / 20</span>
+          <span class="q-pill normal" id="qNormal">✨ Normal: 0 / 20</span>
+          <span class="q-pill casual" id="qCasual">📷 Casual: 0 / 30</span>
+          <span class="q-pill gift" id="qGift">🎁 Regalo: 0 / 10</span>
+        </div>
+        <span class="extra-total" id="extraTotalLbl">Adicional: $0 COP</span>
+      </div>
+      <div class="actions-row">
+        <div class="filter-pills">
+          <button class="f-btn active" onclick="setFilter('all', this)">Todas (<span id="cntAll">0</span>)</button>
+          <button class="f-btn" onclick="setFilter('selected', this)">Seleccionadas (<span id="cntSel">0</span>)</button>
+          <button class="f-btn" onclick="setFilter('pro', this)">⭐ Pro</button>
+          <button class="f-btn" onclick="setFilter('normal', this)">✨ Normal</button>
+          <button class="f-btn" onclick="setFilter('casual', this)">📷 Casual</button>
+        </div>
+        <div id="submittedGlobalBadge" style="display:none; font-size:0.78rem; font-weight:800; color:#10b981;">
+          ✅ Selección ya enviada definitivamente
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtro SVG Gooey / Metaball para el efecto líquido estilo Venom -->
+  <svg style="position:absolute; width:0; height:0;" aria-hidden="true">
+    <defs>
+      <filter id="venomGoo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Botón Flotante Inferior Glassmorphism + Líquido Venom -->
+  <div class="floating-send-wrap">
+    <button id="btnOpenSendModal" onclick="handleFloatingSendClick()" class="btn-send-progress">
+      <div class="venom-liquid-layer">
+        <div id="sendProgressFill" class="send-progress-fill">
+          <span class="venom-blob vb1"></span>
+          <span class="venom-blob vb2"></span>
+          <span class="venom-blob vb3"></span>
+          <span class="venom-blob vb4"></span>
+          <span class="venom-blob vb5"></span>
+        </div>
+      </div>
+      <span id="sendProgressText" class="send-progress-text">👀 Recorre todas las fotos para enviar (0%)</span>
+    </button>
+  </div>
+
+  <!-- Sección de Video (preparada para cuando edites el video) -->
+  <section id="videoSection" class="video-section" style="display: none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <div>
+        <h2 style="margin:0; font-size:1.15rem; color:var(--gold);">🎬 Video Resumen del Matrimonio (Vista Previa)</h2>
+        <div style="font-size:0.82rem; color:var(--muted);">Puedes verlo aquí y, si desean agregarlo en alta calidad sin marca de agua, márcalo abajo.</div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-weight:800; color:#fff; cursor:pointer; background:rgba(245,194,107,0.14); padding:8px 12px; border-radius:10px; border:1px solid rgba(245,194,107,0.4);">
+        <input type="checkbox" id="chkAddVideo" onchange="recalcTotals()" style="width:18px; height:18px; accent-color:var(--gold);">
+        <span id="lblAddVideo">Agregar Video (+$0 COP)</span>
+      </label>
+    </div>
+    <video id="weddingVideoPlayer" controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" style="display:none; width:100%; border-radius:12px; max-height:460px; background:#000;"></video>
+    <div id="weddingYoutubeWrap" style="display:none; position:relative; width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000;">
+      <iframe id="weddingYoutubeFrame" src="" title="Video del Matrimonio" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position:absolute; inset:0; width:100%; height:100%; border:0; display:block;"></iframe>
+    </div>
+  </section>
+
+  <!-- Cuadrícula de Fotos -->
+  <main class="gallery-wrap">
+    <div id="galleryGrid" class="gallery-grid">
+      <div style="grid-column:1/-1; text-align:center; padding:50px 16px; color:var(--muted);">
+        Cargando galería de fotos...
+      </div>
+    </div>
+  </main>
+
+  <!-- Visor Grande (Lightbox) — clic en el fondo oscuro cierra al instante -->
+  <div id="lightbox" class="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lb-top">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="lbTitle" style="font-weight:800; font-size:0.9rem; color:#fff;"></span>
+        <span id="lbMiniCounters" style="font-size:0.74rem; color:#cbd5e1; background:rgba(255,255,255,0.08); padding:4px 10px; border-radius:999px;"></span>
+      </div>
+      <button onclick="closeLightbox()" style="background:rgba(239,68,68,0.22); border:1px solid rgba(239,68,68,0.55); color:#fff; padding:6px 14px; border-radius:999px; font-size:0.84rem; font-weight:800; cursor:pointer;">✕ Cerrar</button>
+    </div>
+    <button class="lb-nav lb-prev" onclick="event.stopPropagation(); navLightbox(-1)">‹</button>
+    <div class="lb-stage" onclick="if(event.target===this) closeLightbox()">
+      <img id="lbImg" src="" alt="Vista previa">
+    </div>
+    <button class="lb-nav lb-next" onclick="event.stopPropagation(); navLightbox(1)">›</button>
+    <div class="lb-controls">
+      <button id="lbBtnPro" onclick="toggleTierFromLb('pro')" class="t-btn" style="padding:10px 16px; font-size:0.84rem;">⭐ Edición Pro</button>
+      <button id="lbBtnNormal" onclick="toggleTierFromLb('normal')" class="t-btn" style="padding:10px 16px; font-size:0.84rem;">✨ Edición Normal</button>
+      <button id="lbBtnCasual" onclick="toggleTierFromLb('casual')" class="t-btn" style="padding:10px 16px; font-size:0.84rem;">📷 Casual</button>
+    </div>
+  </div>
+
+  <!-- Modal Confirmación de Envío (1 solo uso) -->
+  <div id="modalSend" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0; font-size:1.2rem;">📩 Confirmar Envío Definitivo</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin:0 0 14px 0; line-height:1.45;">
+        ⚠️ <strong>Importante:</strong> Este botón solo se puede usar <strong>una única vez</strong> para evitar envíos duplicados. Verifica tu resumen antes de confirmar:
+      </p>
+      <div id="sendSummaryBox" style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:0.85rem; line-height:1.6; margin-bottom:14px;"></div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:0.78rem; color:var(--muted); margin-bottom:4px;">Comentario opcional para David:</label>
+        <input type="text" id="clientFinalNote" placeholder="Ej: ¡Nos encantaron todas las fotos!" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); background:#0a0e17; color:#fff;">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button onclick="closeSendModal()" style="padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:transparent; color:#fff; cursor:pointer;">Seguir revisando</button>
+        <button id="btnConfirmFinalSend" onclick="confirmFinalSend()" class="btn-send">✅ Confirmar y Enviar Ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── CONFIGURACIÓN DE LA GALERÍA ──────────────────────────────
+    const GALLERY_ID = 'matri_cesar_gabriela_2026';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx0cI9yPr2uIaey7-q6MH2UGr97WGAcsEByibF44nnnaWI0CxJGBCCRFaROWlmqAjZKhw/exec';
+
+    const QUOTAS = { pro: 20, normal: 20, casual: 30, giftNormalOrCasual: 10 };
+    const PRICES = { pro: 22000, normal: 12000, casual: 7000 };
+
+    // Video de YouTube Oculto activado arriba de la galería
+    const VIDEO_CONFIG = {
+      enabled: true,
+      youtubeEmbedUrl: 'https://www.youtube.com/embed/kzs_jef4hzU?rel=0&modestbranding=1&playsinline=1',
+      src: './video_preview.mp4',
+      price: 270000
+    };
+
+    const STORAGE_KEY = `sel_${GALLERY_ID}`;
+    const SENT_KEY = `sent_${GALLERY_ID}`;
+
+    let photos = [];
+    let selections = {}; // { "IMG_001.webp": "pro" | "normal" | "casual" }
+    let currentFilter = 'all';
+    let filteredList = [];
+    let lbIndex = 0;
+    let isLockedSubmitted = localStorage.getItem(SENT_KEY) === '1';
+
+    try { selections = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) { selections = {}; }
+
+    // ── PROTECCIÓN SUAVE ANTI-DESCARGA (SIN ESCUDO NEGRO) ────────
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+      }
+    });
+
+    // ── CARGA INICIAL ────────────────────────────────────────────
+    async function initGallery() {
+      if (VIDEO_CONFIG.enabled) {
+        document.getElementById('videoSection').style.display = 'block';
+        if (VIDEO_CONFIG.youtubeEmbedUrl) {
+          document.getElementById('weddingYoutubeWrap').style.display = 'block';
+          document.getElementById('weddingYoutubeFrame').src = VIDEO_CONFIG.youtubeEmbedUrl;
+        } else {
+          const vp = document.getElementById('weddingVideoPlayer');
+          vp.style.display = 'block';
+          vp.src = VIDEO_CONFIG.src;
+        }
+        document.getElementById('lblAddVideo').textContent = `Agregar Video (+$${VIDEO_CONFIG.price.toLocaleString('es-CO')} COP)`;
+      }
+
+      // Verificar bloqueo global de 1 solo envío en Apps Script (si ya fue configurado)
+      if (APPS_SCRIPT_URL) {
+        try {
+          const r = await fetch(`${APPS_SCRIPT_URL}?action=status&gallery=${encodeURIComponent(GALLERY_ID)}`);
+          const d = await r.json();
+          if (d && d.submitted) isLockedSubmitted = true;
+        } catch (e) {}
+      }
+
+      try {
+        const res = await fetch('./photos.json?v=' + Date.now());
+        photos = res.ok ? await res.json() : [];
+      } catch (e) { photos = []; }
+
+      syncNavbarOffset();
+      applyLockUi();
+      recalcTotals();
+      renderGallery();
+      updateScrollSendButton();
+    }
+
+    // ── AJUSTE EXACTO DE ALTURA DEL NAVBAR & PROGRESO DE SCROLL ──
+    let currentScrollPct = 0;
+
+    function syncNavbarOffset() {
+      const nav = document.getElementById('navbar');
+      if (nav) {
+        document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+      }
+    }
+    window.addEventListener('resize', syncNavbarOffset);
+    window.addEventListener('load', syncNavbarOffset);
+
+    function updateScrollSendButton() {
+      const btn = document.getElementById('btnOpenSendModal');
+      const fill = document.getElementById('sendProgressFill');
+      const txt = document.getElementById('sendProgressText');
+      if (!btn || !fill || !txt) return;
+
+      if (isLockedSubmitted) {
+        fill.style.width = '100%';
+        btn.classList.remove('ready');
+        btn.disabled = true;
+        txt.textContent = '✅ Selección Enviada Definitivamente';
+        return;
+      }
+
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const curPct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+      const displayPct = curPct >= 97 ? 100 : curPct;
+      currentScrollPct = displayPct;
+
+      fill.style.width = displayPct + '%';
+      if (displayPct >= 100) {
+        btn.classList.add('ready');
+        txt.textContent = '📩 Enviar Selección (solo lo puedes enviar una sola vez)';
+      } else {
+        btn.classList.remove('ready');
+        txt.textContent = `👀 Recorre todas las fotos para activar el envío (${displayPct}%)`;
+      }
+    }
+
+    window.addEventListener('scroll', updateScrollSendButton, { passive: true });
+
+    function handleFloatingSendClick() {
+      if (isLockedSubmitted) return;
+      if (currentScrollPct < 100) {
+        alert(`Te falta ver el resto de la galería (${currentScrollPct}% recorrido). Baja hasta el final para asegurarte de no perderte ninguna foto y activar el botón de envío.`);
+        return;
+      }
+      openSendModal();
+    }
+
+    function applyLockUi() {
+      const badge = document.getElementById('submittedGlobalBadge');
+      if (isLockedSubmitted && badge) badge.style.display = 'block';
+      updateScrollSendButton();
+    }
+
+    // ── CÁLCULO DE CUPOS, REGALO VIP DE 10 FOTOS Y ADICIONALES ──
+    function computeBreakdown() {
+      const proList = [], normalList = [], casualList = [];
+      Object.entries(selections).forEach(([file, tier]) => {
+        if (tier === 'pro') proList.push(file);
+        else if (tier === 'normal') normalList.push(file);
+        else if (tier === 'casual') casualList.push(file);
+      });
+
+      const extraPro = Math.max(0, proList.length - QUOTAS.pro);
+      const overflowNormal = Math.max(0, normalList.length - QUOTAS.normal);
+      const overflowCasual = Math.max(0, casualList.length - QUOTAS.casual);
+
+      // Aplicar regalo de 10 fotos gratis priorizando Edición Normal (mayor beneficio para los novios)
+      let giftLeft = QUOTAS.giftNormalOrCasual;
+      const giftNormal = Math.min(overflowNormal, giftLeft);
+      giftLeft -= giftNormal;
+      const giftCasual = Math.min(overflowCasual, giftLeft);
+      giftLeft -= giftCasual;
+
+      const paidNormal = overflowNormal - giftNormal;
+      const paidCasual = overflowCasual - giftCasual;
+      const giftUsed = giftNormal + giftCasual;
+
+      const addVideo = VIDEO_CONFIG.enabled && document.getElementById('chkAddVideo')?.checked;
+      const videoCost = addVideo ? VIDEO_CONFIG.price : 0;
+
+      const extraCost = (extraPro * PRICES.pro) + (paidNormal * PRICES.normal) + (paidCasual * PRICES.casual) + videoCost;
+      return {
+        proCount: proList.length, normalCount: normalList.length, casualCount: casualList.length,
+        extraPro, giftNormal, giftCasual, giftUsed, paidNormal, paidCasual,
+        addVideo, videoCost, extraCost,
+        totalSelected: proList.length + normalList.length + casualList.length,
+        proList, normalList, casualList
+      };
+    }
+
+    function recalcTotals() {
+      const b = computeBreakdown();
+      document.getElementById('qPro').textContent = `⭐ Pro: ${b.proCount} / ${QUOTAS.pro}${b.extraPro > 0 ? ` (+${b.extraPro})` : ''}`;
+      document.getElementById('qNormal').textContent = `✨ Normal: ${b.normalCount} / ${QUOTAS.normal}${b.paidNormal > 0 ? ` (+${b.paidNormal})` : ''}`;
+      document.getElementById('qCasual').textContent = `📷 Casual: ${b.casualCount} / ${QUOTAS.casual}${b.paidCasual > 0 ? ` (+${b.paidCasual})` : ''}`;
+      document.getElementById('qGift').textContent = `🎁 Regalo: ${b.giftUsed} / ${QUOTAS.giftNormalOrCasual}`;
+      document.getElementById('extraTotalLbl').textContent = `Adicional: $${b.extraCost.toLocaleString('es-CO')} COP`;
+      document.getElementById('cntAll').textContent = photos.length;
+      document.getElementById('cntSel').textContent = b.totalSelected;
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderGallery();
+    }
+
+    function toggleTier(file, tier) {
+      if (isLockedSubmitted) return alert('La selección ya fue enviada definitivamente.');
+      if (selections[file] === tier) delete selections[file];
+      else selections[file] = tier;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(selections));
+      recalcTotals();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      if (!photos.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:50px 16px;color:var(--muted);">Aún no se han cargado las fotos de prueba. Ejecuta <code>generar_galeria.js</code> cuando terminen de copiar tus fotos.</div>';
+        return;
+      }
+
+      filteredList = photos.filter(f => {
+        const t = selections[f];
+        if (currentFilter === 'selected') return Boolean(t);
+        if (currentFilter === 'pro') return t === 'pro';
+        if (currentFilter === 'normal') return t === 'normal';
+        if (currentFilter === 'casual') return t === 'casual';
+        return true;
+      });
+
+      if (!filteredList.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);">No hay fotos en este filtro.</div>';
+        return;
+      }
+
+      const tierNames = { pro: '⭐ PRO', normal: '✨ NORMAL', casual: '📷 CASUAL' };
+      grid.innerHTML = filteredList.map((file, idx) => {
+        const t = selections[file] || '';
+        const cleanName = file.replace(/\.[^.]+$/, '');
+        const esc = file.replace(/'/g, "\\'");
+        return `
+          <div class="photo-card ${t ? 'sel-' + t : ''}">
+            <div class="photo-thumb-wrap" onclick="openLightbox(${idx})">
+              <img src="./thumbs/${encodeURIComponent(file)}" onerror="this.onerror=null;this.src='./fotos/${encodeURIComponent(file)}'" loading="lazy" decoding="async" alt="${cleanName}" draggable="false">
+              <span class="photo-name-tag">${cleanName}</span>
+              <span class="photo-sel-badge">${tierNames[t] || ''}</span>
+            </div>
+            <div class="tier-btns">
+              <button class="t-btn ${t === 'pro' ? 'active-pro' : ''}" onclick="toggleTier('${esc}','pro')">⭐ Pro</button>
+              <button class="t-btn ${t === 'normal' ? 'active-normal' : ''}" onclick="toggleTier('${esc}','normal')">✨ Normal</button>
+              <button class="t-btn ${t === 'casual' ? 'active-casual' : ''}" onclick="toggleTier('${esc}','casual')">📷 Casual</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ── LIGHTBOX ─────────────────────────────────────────────────
+    function openLightbox(idx) {
+      lbIndex = idx;
+      updateLightbox();
+      document.getElementById('lightbox').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    function navLightbox(dir) {
+      if (!filteredList.length) return;
+      lbIndex = (lbIndex + dir + filteredList.length) % filteredList.length;
+      updateLightbox();
+    }
+    function updateLightbox() {
+      const file = filteredList[lbIndex];
+      if (!file) return;
+      const t = selections[file] || '';
+      const b = computeBreakdown();
+      document.getElementById('lbTitle').textContent = `${file.replace(/\.[^.]+$/, '')} (${lbIndex + 1} / ${filteredList.length})`;
+      const mc = document.getElementById('lbMiniCounters');
+      if (mc) mc.textContent = `⭐ ${b.proCount}/20 · ✨ ${b.normalCount}/20 · 📷 ${b.casualCount}/30 · 🎁 ${b.giftUsed}/10 · +$${b.extraCost.toLocaleString('es-CO')}`;
+      document.getElementById('lbImg').src = `./fotos/${encodeURIComponent(file)}`;
+      document.getElementById('lbBtnPro').className = 't-btn' + (t === 'pro' ? ' active-pro' : '');
+      document.getElementById('lbBtnNormal').className = 't-btn' + (t === 'normal' ? ' active-normal' : '');
+      document.getElementById('lbBtnCasual').className = 't-btn' + (t === 'casual' ? ' active-casual' : '');
+    }
+    function toggleTierFromLb(tier) {
+      const file = filteredList[lbIndex];
+      if (!file) return;
+      toggleTier(file, tier);
+      updateLightbox();
+    }
+
+    // Swipe táctil izquierda/derecha + teclado en el visor grande
+    let lbTouchStartX = 0;
+    const lbEl = document.getElementById('lightbox');
+    if (lbEl) {
+      lbEl.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) lbTouchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      lbEl.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - lbTouchStartX;
+        if (Math.abs(dx) > 45) navLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (lbEl && lbEl.style.display === 'flex') {
+        if (e.key === 'ArrowRight') navLightbox(1);
+        else if (e.key === 'ArrowLeft') navLightbox(-1);
+        else if (e.key === 'Escape') closeLightbox();
+      }
+    });
+
+    // ── GENERAR XML COMPATIBLE CON EXCEL & ENVÍO DE 1 SOLO USO ──
+    function buildSelectionXml(b) {
+      const escXml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rows = [];
+      b.proList.forEach((f, i) => {
+        const isExtra = i >= QUOTAS.pro;
+        rows.push([f.replace(/\.[^.]+$/, ''), 'Edicion Pro', isExtra ? 'Adicional' : 'Incluida en Paquete', isExtra ? PRICES.pro : 0]);
+      });
+      b.normalList.forEach((f, i) => {
+        let cat = 'Incluida en Paquete', price = 0;
+        if (i >= QUOTAS.normal && i < QUOTAS.normal + b.giftNormal) cat = 'Regalo VIP (Gratis)';
+        else if (i >= QUOTAS.normal + b.giftNormal) { cat = 'Adicional'; price = PRICES.normal; }
+        rows.push([f.replace(/\.[^.]+$/, ''), 'Edicion Normal', cat, price]);
+      });
+      b.casualList.forEach((f, i) => {
+        let cat = 'Incluida en Paquete', price = 0;
+        if (i >= QUOTAS.casual && i < QUOTAS.casual + b.giftCasual) cat = 'Regalo VIP (Gratis)';
+        else if (i >= QUOTAS.casual + b.giftCasual) { cat = 'Adicional'; price = PRICES.casual; }
+        rows.push([f.replace(/\.[^.]+$/, ''), 'Edicion Casual', cat, price]);
+      });
+
+      const xmlRows = [
+        `<Row><Cell><Data ss:Type="String">Archivo</Data></Cell><Cell><Data ss:Type="String">Tipo_Edicion</Data></Cell><Cell><Data ss:Type="String">Estado</Data></Cell><Cell><Data ss:Type="String">Precio_Adicional_COP</Data></Cell></Row>`,
+        ...rows.map(r => `<Row><Cell><Data ss:Type="String">${escXml(r[0])}</Data></Cell><Cell><Data ss:Type="String">${escXml(r[1])}</Data></Cell><Cell><Data ss:Type="String">${escXml(r[2])}</Data></Cell><Cell><Data ss:Type="Number">${r[3]}</Data></Cell></Row>`)
+      ].join('\n');
+
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n<Worksheet ss:Name="Seleccion_Cesar_Gabriela">\n<Table>\n${xmlRows}\n</Table>\n</Worksheet>\n</Workbook>`;
+    }
+
+    function openSendModal() {
+      if (isLockedSubmitted) return;
+      const b = computeBreakdown();
+      if (b.totalSelected === 0) return alert('Primero selecciona al menos una foto.');
+      document.getElementById('sendSummaryBox').innerHTML = `
+        <div>⭐ <strong>Edición Pro:</strong> ${b.proCount} fotos (${b.extraPro} adicionales)</div>
+        <div>✨ <strong>Edición Normal:</strong> ${b.normalCount} fotos (${b.giftNormal} de regalo · ${b.paidNormal} adicionales)</div>
+        <div>📷 <strong>Casual:</strong> ${b.casualCount} fotos (${b.giftCasual} de regalo · ${b.paidCasual} adicionales)</div>
+        <div>🎁 <strong>Regalo VIP usado:</strong> ${b.giftUsed} / ${QUOTAS.giftNormalOrCasual} fotos gratis</div>
+        ${b.addVideo ? `<div>🎬 <strong>Video del Matrimonio:</strong> +$${b.videoCost.toLocaleString('es-CO')} COP</div>` : ''}
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1); font-size:1rem; color:var(--gold);">
+          <strong>Total Adicional: $${b.extraCost.toLocaleString('es-CO')} COP</strong>
+        </div>
+      `;
+      document.getElementById('modalSend').style.display = 'flex';
+    }
+    function closeSendModal() { document.getElementById('modalSend').style.display = 'none'; }
+
+    async function confirmFinalSend() {
+      const btn = document.getElementById('btnConfirmFinalSend');
+      btn.disabled = true; btn.textContent = 'Enviando...';
+      const b = computeBreakdown();
+      const xml = buildSelectionXml(b);
+      const note = document.getElementById('clientFinalNote').value.trim();
+
+      if (APPS_SCRIPT_URL) {
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              gallery: GALLERY_ID,
+              couple: 'César & Gabriela',
+              note,
+              summary: {
+                pro: b.proCount, normal: b.normalCount, casual: b.casualCount,
+                giftUsed: b.giftUsed, extraCost: b.extraCost, addVideo: b.addVideo
+              },
+              xmlContent: xml
+            })
+          });
+          const data = await res.json();
+          if (data.alreadySubmitted) {
+            isLockedSubmitted = true;
+            localStorage.setItem(SENT_KEY, '1');
+            applyLockUi();
+            closeSendModal();
+            return alert('Esta galería ya había sido enviada anteriormente.');
+          }
+        } catch (err) {
+          btn.disabled = false; btn.textContent = '✅ Confirmar y Enviar Ahora';
+          return alert('Error de conexión al enviar. Intenta nuevamente.');
+        }
+      }
+
+      isLockedSubmitted = true;
+      localStorage.setItem(SENT_KEY, '1');
+      applyLockUi();
+      closeSendModal();
+      alert('✅ ¡Selección enviada con éxito a David Muñoz! Muchas gracias, pronto comenzaremos con la edición de sus fotos.');
+    }
+
+    initGallery();
+  </script>
+  <script src="../js/logo-particles.js"></script>
+</body>
+</html>
